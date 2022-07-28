@@ -106,7 +106,7 @@ int min;
 #if defined(NUMBER)
 #endif
 
-#if defined(1) && defined(NUMBER)
+#if defined(DO_SWAP) && defined(NUMBER)
 #endif
 
 int main(){
@@ -126,11 +126,11 @@ int main(){
   
 	// What happens now?
 	if(x < 0)
-		#if defined(SWAP) && defined(1)
+		#if defined(SWAP) && defined(DO_SWAP)
 	    SWAP(x, y);
 		#endif
 		
-		#if !defined(SWAP) && defined(1)
+		#if !defined(SWAP) && defined(DO_SWAP)
 		#endif
 	else
 	    SWAP(x, z); 

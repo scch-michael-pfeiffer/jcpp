@@ -494,7 +494,7 @@ public class Preprocessor implements Closeable {
      * included by this Preprocessor.
      * <p>
      * This does not include any {@link Source} provided to the constructor
-     * or {@link #addInput(java.io.File)} or {@link #addInput(Source)}.
+     * or {@link #addInput(File)} or {@link #addInput(Source)}.
      */
     @Nonnull
     public List<? extends VirtualFile> getIncludes() {

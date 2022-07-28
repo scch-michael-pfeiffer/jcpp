@@ -1,10 +1,11 @@
 package org.anarres.cpp;
 
+import org.apache.commons.io.FileUtils;
+
 import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.nio.file.Files;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -232,7 +233,7 @@ public class PreprocessorAPI {
                     target.delete();
                 }
 
-                Files.copy(f.toPath(), target.toPath());
+                FileUtils.copyFile(f, target);
             } catch (IOException e) {
                 e.printStackTrace();
             }
