@@ -9,17 +9,27 @@ import java.util.stream.Stream;
 
 public class PreprocessorAPITests {
 
-    private static final String SRC = "src\\test\\resources\\my";
+//    private static final String SRC = "src\\test\\resources\\my";
 //    private static final String SRC = "src\\test\\resources\\my\\MinTest.c";
 
-    private static final String TARGET = "processed";
+//    private static final String TARGET = "processed";
 
-//    private static final String cfile = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\glibc";
-//    private static final String TARGET = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\processed\\glibc";
+    private static final String SRC = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\glibc";
+    private static final String TARGET = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\processed\\glibc";
+
+//    private static final String SRC = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\wiredtiger";
+//    private static final String TARGET = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\processed\\wiredtiger";
+
+//    private static final String SRC = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\xorg-xserver";
+//    private static final String TARGET = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\processed\\xorg-xserver";
+
+//    private static final String SRC = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\dune-common";
+//    private static final String TARGET = "C:\\Users\\sfischer\\Desktop\\JKU\\systems\\processed\\dune-common";
 
     private static final Stream<String> SYSTEM_INCLUDE_PATHS = Stream.of(
-            "C:/Program Files (x86)/Dev-Cpp/MinGW64/lib/gcc/x86_64-w64-mingw32/4.9.2/include",
-            "C:/Program Files (x86)/Dev-Cpp/MinGW64/lib/gcc/x86_64-w64-mingw32/4.9.2/include/ssp"
+//            "C:/Program Files (x86)/Dev-Cpp/MinGW64/lib/gcc/x86_64-w64-mingw32/4.9.2/include",
+//            "C:/Program Files (x86)/Dev-Cpp/MinGW64/lib/gcc/x86_64-w64-mingw32/4.9.2/include/ssp",
+            "C:\\Users\\sfischer\\Desktop\\JKU\\usr_include"
     );
 
     @Test
