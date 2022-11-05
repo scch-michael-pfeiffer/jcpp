@@ -1957,6 +1957,9 @@ public class Preprocessor implements Closeable {
                 case '\\':
                 case '#':
 
+                    /* From Stefan Fischer for xorg-xserver */
+                case '\u00a9':
+
                     /* From Olivier Chafik for Objective C? */
                 case '@':
                     /* The one remaining ASCII, might as well. */
@@ -2054,6 +2057,12 @@ public class Preprocessor implements Closeable {
                             }
                             ppTok = this.source.peek();
                         }
+                    }
+
+                    /* Added by Stefan Fischer to support the previously deprecated directive "import".
+                    *  Treat it like a "include" directive. */
+                    if(ppTok.getText().equals("import")){
+                        ppcmd = PP_INCLUDE;
                     }
 
                     PP:
