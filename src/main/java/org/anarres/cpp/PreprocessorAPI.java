@@ -44,6 +44,7 @@ public class PreprocessorAPI {
         pp.addFeature(Feature.TRIGRAPHS);
         pp.addFeature(Feature.LINEMARKERS);
         pp.addFeature(Feature.INCLUDENEXT);
+        pp.addFeature(Feature.PRAGMA_ONCE);
         pp.addWarning(Warning.IMPORT);
         // pp.addMacro("__JCPP__");
         pp.getSystemIncludePath().add("/usr/local/include");
