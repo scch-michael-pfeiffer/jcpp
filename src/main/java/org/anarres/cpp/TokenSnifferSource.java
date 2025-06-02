@@ -19,7 +19,8 @@ package org.anarres.cpp;
 import java.io.IOException;
 import java.util.List;
 
-import static org.anarres.cpp.Token.EOF;
+// import static org.anarres.cpp.Token.EOF; // Removed
+import static org.anarres.cpp.TokenType.EOF; // Added
 
 @Deprecated
 /* pp */ class TokenSnifferSource extends Source {

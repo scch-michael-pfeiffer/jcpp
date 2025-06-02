@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.anarres.cpp.TokenType; // Added
+
 /**
  * A macro object.
  *
@@ -151,7 +153,7 @@ public class Macro {
         StringBuilder buf = new StringBuilder();
         boolean paste = false;
         for (Token tok : tokens) {
-            if (tok.getType() == Token.M_PASTE) {
+            if (tok.getType() == TokenType.M_PASTE) { // Changed
                 assert paste == false : "Two sequential pastes.";
                 paste = true;
                 continue;

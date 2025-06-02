@@ -145,7 +145,7 @@ public class CppTask extends Copy {
                 Token tok = cpp.token();
                 if (tok == null)
                     break;
-                if (tok.getType() == Token.EOF)
+                if (tok.getType() == TokenType.EOF) // Changed
                     break;
                 writer.write(tok.getText());
             }

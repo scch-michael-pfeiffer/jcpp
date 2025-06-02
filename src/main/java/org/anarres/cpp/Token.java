@@ -17,6 +17,7 @@
 package org.anarres.cpp;
 
 import javax.annotation.Nonnull;
+import org.anarres.cpp.TokenType; // Added import
 
 /**
  * A Preprocessor token.
@@ -25,14 +26,13 @@ import javax.annotation.Nonnull;
  */
 public final class Token {
 
-    // public static final int	EOF        = -1;
-    private final int type;
+    private final TokenType type; // Changed from int
     private int line;
     private int column;
     private final Object value;
     private final String text;
 
-    public Token(int type, int line, int column,
+    public Token(TokenType type, int line, int column,
             String text, Object value) {
         this.type = type;
         this.line = line;
@@ -41,29 +41,33 @@ public final class Token {
         this.value = value;
     }
 
-    public Token(int type, int line, int column, String text) {
+    public Token(TokenType type, int line, int column, String text) {
         this(type, line, column, text, null);
     }
 
-    /* pp */ Token(int type, String text, Object value) {
+    /* pp */ Token(TokenType type, String text, Object value) {
         this(type, -1, -1, text, value);
     }
 
-    /* pp */ Token(int type, String text) {
+    /* pp */ Token(TokenType type, String text) {
         this(type, text, null);
     }
 
-    /* pp */ Token(int type) {
-        this(type, TokenType.getTokenText(type));
+    /* pp */ Token(TokenType type) {
+        // Changed from: this(type, TokenType.getTokenText(type));
+        // The old TokenType.getTokenText(int) could return single chars for int types 0-255
+        // The new enum type.getText() will return specified text or null.
+        // This constructor is mostly used for tokens that have a direct text representation in the enum.
+        this(type, type.getText());
     }
 
     /**
      * Returns the semantic type of this token.
      *
      * @return the semantic type of this token.
-     * @see #getTokenName(int)
+     * @see #getTokenName(TokenType)
      */
-    public int getType() {
+    public TokenType getType() { // Changed from int
         return type;
     }
 
@@ -133,6 +137,7 @@ public final class Token {
     public String toString() {
         StringBuilder buf = new StringBuilder();
 
+        // getTokenName now takes TokenType
         buf.append('[').append(getTokenName(type));
         if (line != -1) {
             buf.append('@').append(line);
@@ -140,12 +145,18 @@ public final class Token {
                 buf.append(',').append(column);
         }
         buf.append("]:");
-        if (text != null)
+        if (text != null) {
             buf.append('"').append(text).append('"');
-        else if (type > 3 && type < 256)
-            buf.append((char) type);
-        else
-            buf.append('<').append(type).append('>');
+        // The old check 'else if (type > 3 && type < 256)' is no longer valid with enum.
+        // We rely on type.getText() for character representation if it was set,
+        // or the enum's name if not. The TokenType enum currently doesn't have
+        // single char unnamed constants. This part might need further review
+        // if generic char tokens need special string representation here beyond their name.
+        } else if (type.getText() != null) { // Check if enum constant has specific text
+             buf.append('"').append(type.getText()).append('"');
+        } else {
+            buf.append('<').append(type.getName()).append('>');
+        }
         if (value != null)
             buf.append('=').append(value);
         return buf.toString();
@@ -161,55 +172,12 @@ public final class Token {
      * @see Token#getType()
      */
     @Nonnull
-    public static String getTokenName(int type) {
-        return TokenType.getTokenName(type);
+    public static String getTokenName(TokenType type) { // Changed from int type
+        return type.getName(); // Changed from TokenType.getTokenName(type)
     }
 
-    public static final int AND_EQ = 257;
-    public static final int ARROW = 258;
-    public static final int CHARACTER = 259;
-    public static final int CCOMMENT = 260;
-    public static final int CPPCOMMENT = 261;
-    public static final int DEC = 262;
-    public static final int DIV_EQ = 263;
-    public static final int ELLIPSIS = 264;
-    public static final int EOF = 265;
-    public static final int EQ = 266;
-    public static final int GE = 267;
-    public static final int HASH = 268;
-    public static final int HEADER = 269;
-    public static final int IDENTIFIER = 270;
-    public static final int INC = 271;
-    public static final int NUMBER = 272;
-    public static final int LAND = 273;
-    public static final int LAND_EQ = 274;
-    public static final int LE = 275;
-    public static final int LITERAL = 276;
-    public static final int LOR = 277;
-    public static final int LOR_EQ = 278;
-    public static final int LSH = 279;
-    public static final int LSH_EQ = 280;
-    public static final int MOD_EQ = 281;
-    public static final int MULT_EQ = 282;
-    public static final int NE = 283;
-    public static final int NL = 284;
-    public static final int OR_EQ = 285;
-    public static final int PASTE = 286;
-    public static final int PLUS_EQ = 287;
-    public static final int RANGE = 288;
-    public static final int RSH = 289;
-    public static final int RSH_EQ = 290;
-    public static final int SQSTRING = 291;
-    public static final int STRING = 292;
-    public static final int SUB_EQ = 293;
-    public static final int WHITESPACE = 294;
-    public static final int XOR_EQ = 295;
-    public static final int M_ARG = 296;
-    public static final int M_PASTE = 297;
-    public static final int M_STRING = 298;
-    public static final int P_LINE = 299;
-    public static final int INVALID = 300;
+    // All public static final int constants (AND_EQ to INVALID) are removed.
 
     /** The position-less space token. */
-    /* pp */ static final Token space = new Token(WHITESPACE, -1, -1, " ");
+    /* pp */ static final Token space = new Token(TokenType.WHITESPACE, -1, -1, " "); // Changed to TokenType.WHITESPACE
 }

@@ -21,7 +21,8 @@ import java.io.IOException;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-import static org.anarres.cpp.Token.EOF;
+// import static org.anarres.cpp.Token.EOF; // Removed
+import static org.anarres.cpp.TokenType.EOF; // Added
 
 /**
  * An Iterator for {@link Source Sources},

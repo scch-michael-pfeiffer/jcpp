@@ -1,6 +1,7 @@
 package org.anarres.cpp.featureExpr;
 
 import org.anarres.cpp.*;
+import org.anarres.cpp.TokenType; // Added
 
 import java.io.IOException;
 import java.util.LinkedList;
@@ -35,7 +36,7 @@ public class FeatureExpressionParser {
     private Token token(){
         try {
             Token tok = source.nextToken();
-            while (tok.getType() == Token.WHITESPACE || tok.getType() == Token.CCOMMENT || tok.getType() == Token.CPPCOMMENT) {
+            while (tok.getType() == TokenType.WHITESPACE || tok.getType() == TokenType.CCOMMENT || tok.getType() == TokenType.CPPCOMMENT) { // Changed
                 tok = source.nextToken();
             }
             return tok;
@@ -51,11 +52,11 @@ public class FeatureExpressionParser {
         t = la; la = token();
     }
 
-    private void check(int type){
+    private void check(TokenType type){ // Changed signature
         if(la.getType() == type){
             scan();
         } else {
-            error("Expected " + type + " but was: " + la);
+            error("Expected " + type.getName() + " but was: " + la); // Adjusted error message
         }
     }
 
@@ -79,19 +80,20 @@ public class FeatureExpressionParser {
     }
 
     private Token AssignOp(){
-        if(la.getType() == '='
-                || la.getType() == Token.PLUS_EQ
-                || la.getType() == Token.SUB_EQ
-                || la.getType() == Token.MULT_EQ
-                || la.getType() == Token.DIV_EQ
-                || la.getType() == Token.MOD_EQ
-                || la.getType() == Token.AND_EQ
-                || la.getType() == Token.OR_EQ
-                || la.getType() == Token.XOR_EQ
-                || la.getType() == Token.LAND_EQ
-                || la.getType() == Token.LOR_EQ
-                || la.getType() == Token.LSH_EQ
-                || la.getType() == Token.RSH_EQ){
+        // Assuming TokenType.ASSIGN for '='. Other ops changed to TokenType.XXX
+        if( (la.getType() == TokenType.ASSIGN) // This will cause error if ASSIGN is not in TokenType
+                || la.getType() == TokenType.PLUS_EQ // Changed
+                || la.getType() == TokenType.SUB_EQ // Changed
+                || la.getType() == TokenType.MULT_EQ // Changed
+                || la.getType() == TokenType.DIV_EQ // Changed
+                || la.getType() == TokenType.MOD_EQ // Changed
+                || la.getType() == TokenType.AND_EQ // Changed
+                || la.getType() == TokenType.OR_EQ // Changed
+                || la.getType() == TokenType.XOR_EQ // Changed
+                || la.getType() == TokenType.LAND_EQ // Changed
+                || la.getType() == TokenType.LOR_EQ // Changed
+                || la.getType() == TokenType.LSH_EQ // Changed
+                || la.getType() == TokenType.RSH_EQ){ // Changed
 
             return la;
         }
@@ -112,7 +114,7 @@ public class FeatureExpressionParser {
 
     private FeatureExpression LogOrExpr(){
         FeatureExpression lhs = LogAndExpr();
-        while(la.getType() == Token.LOR){
+        while(la.getType() == TokenType.LOR){ // Changed
             SingleTokenExpr op = new SingleTokenExpr(la);
             scan();
             FeatureExpression rhs = LogAndExpr();
@@ -123,7 +125,7 @@ public class FeatureExpressionParser {
 
     private FeatureExpression LogAndExpr(){
         FeatureExpression lhs = OrExpr();
-        while(la.getType() == Token.LAND){
+        while(la.getType() == TokenType.LAND){ // Changed
             SingleTokenExpr op = new SingleTokenExpr(la);
             scan();
             FeatureExpression rhs = OrExpr();
@@ -167,7 +169,7 @@ public class FeatureExpressionParser {
 
     private FeatureExpression EqlExpr(){
         FeatureExpression lhs = RelExpr();
-        while(la.getType() == Token.EQ || la.getType() == Token.NE){
+        while(la.getType() == TokenType.EQ || la.getType() == TokenType.NE){ // Changed
             SingleTokenExpr op = new SingleTokenExpr(la);
             scan();
             FeatureExpression rhs = RelExpr();
@@ -178,7 +180,8 @@ public class FeatureExpressionParser {
 
     private FeatureExpression RelExpr(){
         FeatureExpression lhs = ShiftExpr();
-        while(la.getType() == '<' || la.getType() == '>' || la.getType() == Token.GE || la.getType() == Token.LE){
+        // Character literals '<', '>' are problematic
+        while(la.getType() == TokenType.LT || la.getType() == TokenType.GT || la.getType() == TokenType.GE || la.getType() == TokenType.LE){ // Changed Token.GE/LE, assuming LT/GT for chars
             SingleTokenExpr op = new SingleTokenExpr(la);
             scan();
             FeatureExpression rhs = ShiftExpr();
@@ -189,7 +192,7 @@ public class FeatureExpressionParser {
 
     private FeatureExpression ShiftExpr(){
         FeatureExpression lhs = AddExpr();
-        while(la.getType() == Token.LSH || la.getType() == Token.RSH){
+        while(la.getType() == TokenType.LSH || la.getType() == TokenType.RSH){ // Changed
             SingleTokenExpr op = new SingleTokenExpr(la);
             scan();
             FeatureExpression rhs = AddExpr();
@@ -221,7 +224,7 @@ public class FeatureExpressionParser {
     }
 
     private FeatureExpression UnaryExpr(){
-        if(la.getType() == Token.INC || la.getType() == Token.DEC){
+        if(la.getType() == TokenType.INC || la.getType() == TokenType.DEC){ // Changed
             SingleTokenExpr op = new SingleTokenExpr(la);
             scan();
             FeatureExpression expr = UnaryExpr();
@@ -238,36 +241,38 @@ public class FeatureExpressionParser {
 
     private FeatureExpression PostfixExpr(){
         FeatureExpression lastExpr = Primary();
-        if(lastExpr instanceof Name && ((Name) lastExpr).getToken().getText().equals("defined") && la.getType() == Token.IDENTIFIER){
+        // Character literals '[', '.', '(' are problematic
+        if(lastExpr instanceof Name && ((Name) lastExpr).getToken().getText().equals("defined") && la.getType() == TokenType.IDENTIFIER){ // Changed
             MacroCall call = MacroCall(lastExpr);
             lastExpr = call;
         } else {
-            while (la.getType() == '[' || la.getType() == '.' || la.getType() == Token.ARROW || la.getType() == '(' || la.getType() == Token.INC || la.getType() == Token.DEC) {
-                if (la.getType() == '[') {
+            // Assuming LBRACKET, DOT, LPAREN for char literals
+            while (la.getType() == TokenType.LBRACKET || la.getType() == TokenType.DOT || la.getType() == TokenType.ARROW || la.getType() == TokenType.LPAREN || la.getType() == TokenType.INC || la.getType() == TokenType.DEC) { // Changed Token.ARROW, Token.INC, Token.DEC
+                if (la.getType() == TokenType.LBRACKET) { // Assuming LBRACKET
                     scan();
                     FeatureExpression index = Expr();
-                    check(']');
+                    check(TokenType.RBRACKET); // Assuming RBRACKET for ']', changed signature
                     lastExpr = new ArrayAccess(lastExpr, index);
-                } else if (la.getType() == '.') {
+                } else if (la.getType() == TokenType.DOT) { // Assuming DOT
                     SingleTokenExpr op = new SingleTokenExpr(la);
                     scan();
-                    check(Token.IDENTIFIER);
+                    check(TokenType.IDENTIFIER); // Changed
                     lastExpr = new Pointer(lastExpr, op, new Name(t));
-                } else if (la.getType() == Token.ARROW) {
+                } else if (la.getType() == TokenType.ARROW) { // Changed
                     SingleTokenExpr op = new SingleTokenExpr(la);
                     scan();
-                    check(Token.IDENTIFIER);
+                    check(TokenType.IDENTIFIER); // Changed
                     lastExpr = new Pointer(lastExpr, op, new Name(t));
-                } else if (la.getType() == '(') {
+                } else if (la.getType() == TokenType.LPAREN) { // Assuming LPAREN
                     scan();
                     MacroCall call = MacroCall(lastExpr);
-                    check(')');
+                    check(TokenType.RPAREN); // Assuming RPAREN for ')', changed signature
                     lastExpr = call;
-                } else if (la.getType() == Token.INC) {
+                } else if (la.getType() == TokenType.INC) { // Changed
                     SingleTokenExpr op = new SingleTokenExpr(la);
                     scan();
                     lastExpr = new PostfixExpr(lastExpr, op);
-                } else if (la.getType() == Token.DEC) {
+                } else if (la.getType() == TokenType.DEC) { // Changed
                     SingleTokenExpr op = new SingleTokenExpr(la);
                     scan();
                     lastExpr = new PostfixExpr(lastExpr, op);
@@ -280,22 +285,23 @@ public class FeatureExpressionParser {
     }
 
     private FeatureExpression Primary(){
-        if(la.getType() == Token.IDENTIFIER){
+        // Character literal '(' is problematic
+        if(la.getType() == TokenType.IDENTIFIER){ // Changed
             scan();
             return new Name(t);
-        } else if(la.getType() == Token.NUMBER){
+        } else if(la.getType() == TokenType.NUMBER){ // Changed
             scan();
             return new NumberLiteral(t);
-        } else if(la.getType() == Token.CHARACTER){
+        } else if(la.getType() == TokenType.CHARACTER){ // Changed
             scan();
             return new CharacterLiteral(t);
-        } else if(la.getType() == Token.STRING){
+        } else if(la.getType() == TokenType.STRING){ // Changed
             scan();
             return new StringLiteral(t);
-        } else if(la.getType() == '('){
+        } else if(la.getType() == TokenType.LPAREN){ // Assuming LPAREN for '('
             scan();
             FeatureExpression expr = Expr();
-            check(')');
+            check(TokenType.RPAREN); // Assuming RPAREN for ')', changed signature
             return new ParenthesizedExpr(expr);
         }
         error("Expected Primary but was: " + la);

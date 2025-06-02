@@ -9,6 +9,14 @@ import java.io.PrintStream;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Provides a high-level API for interacting with the C preprocessor (cpp).
+ *
+ * This class offers a simplified interface for common preprocessing tasks,
+ * such as adding include paths, defining macros, and processing source files.
+ * It wraps the more complex {@link Preprocessor} class, providing a more
+ * user-friendly way to integrate C-style preprocessing into Java applications.
+ */
 public class PreprocessorAPI {
 
     private Preprocessor pp;
@@ -29,10 +37,21 @@ public class PreprocessorAPI {
 
     private PrintStream out = null;
 
+    /**
+     * Constructs a new PreprocessorAPI with default settings.
+     * No {@link PreprocessorControlListener} is attached initially.
+     */
     public PreprocessorAPI() {
         this(null);
     }
 
+    /**
+     * Constructs a new PreprocessorAPI with a specified {@link PreprocessorControlListener}.
+     *
+     * @param controlListener The listener to be notified of preprocessing control events,
+     *                        allowing for more fine-grained interaction with the preprocessing
+     *                        lifecycle. May be null if no such listener is needed.
+     */
     public PreprocessorAPI(PreprocessorControlListener controlListener) {
         this.pp = new Preprocessor();
         this.controlListener = controlListener;
@@ -133,15 +152,30 @@ public class PreprocessorAPI {
         }
     }
 
+    /**
+     * Enables debugging features in the preprocessor.
+     * This typically involves more verbose output and may enable
+     * internal checks. Corresponds to {@link Feature#DEBUG}.
+     */
     public void debug() {
         pp.addFeature(Feature.DEBUG);
     }
 
+    /**
+     * Adds a directory to the system include path.
+     * System include paths are searched for headers included with
+     * angle brackets (e.g., {@code #include <stdio.h>}).
+     *
+     * @param path The file system path to add to the system include list.
+     */
     public void addSystemIncludePath(String path) {
         pp.getSystemIncludePath().add(path);
     }
 
     /**
+     * Registers a file extension to be recognized and processed by the preprocessor.
+     * Files with this extension will be treated as source files.
+     *
      * @param ext - file extension without "."
      */
     public void addFileExtensionToHandle(String ext) {
@@ -149,6 +183,9 @@ public class PreprocessorAPI {
     }
 
     /**
+     * Removes a file extension from the list of recognized extensions.
+     * Files with this extension will no longer be automatically processed.
+     *
      * @param ext - file extension without "."
      */
     public void removeFileExtensionToHandle(String ext) {
@@ -156,32 +193,60 @@ public class PreprocessorAPI {
     }
 
     /**
-     * Set if you want to process the content of the header files into your output
+     * Configures whether the content of included header files should be directly
+     * expanded into the output stream.
+     * If true, the preprocessor will replace {@code #include} directives with the
+     * actual content of the specified files. If false, include directives
+     * might be kept (see {@link #setKeepIncludes(boolean)}) or simply processed
+     * without their content appearing in the main output, depending on other settings.
      *
-     * @param inlineIncludes - include the headers from #include in the output
+     * @param inlineIncludes {@code true} to inline included file content, {@code false} otherwise.
      */
     public void setInlineIncludes(boolean inlineIncludes) {
         this.inlineIncludes = inlineIncludes;
     }
 
     /**
-     * Set if you want to keep include directives in output. Note: They still will be processed to get macros from them.
+     * Configures whether {@code #include} directives should be preserved in the output.
      *
-     * @param keepIncludes - keep includes unprocessed in output
+     * If set to {@code true}, {@code #include} directives are written to the output,
+     * although the preprocessor will still attempt to locate and process these files
+     * (e.g., for macro definitions). For includes to be kept, {@link #setInlineIncludes(boolean)}
+     * should typically be set to {@code false}.
+     * If set to {@code false}, {@code #include} directives are generally consumed by the
+     * preprocessor and not written to the output.
+     *
+     * @param keepIncludes {@code true} to keep {@code #include} directives in the output,
+     *                     {@code false} to remove them after processing.
      */
     public void setKeepIncludes(boolean keepIncludes) {
         this.keepIncludes = keepIncludes;
     }
 
     /**
-     * Set if you want to keep define and undef directives in output. Note: They still will be processed to expand macros if configured to.
+     * Configures whether {@code #define} and {@code #undef} directives should be preserved in the output.
      *
-     * @param keepDefines - keep defines unprocessed in output
+     * If set to {@code true}, these directives are written to the output. Macros defined
+     * via {@code #define} are still processed and available for expansion elsewhere,
+     * regardless of this setting.
+     * If set to {@code false}, these directives are not written to the output.
+     *
+     * @param keepDefines {@code true} to keep definition directives in the output,
+     *                    {@code false} otherwise.
      */
     public void setKeepDefines(boolean keepDefines) {
         this.keepDefines = keepDefines;
     }
 
+    /**
+     * Defines an object-like macro with the given name and an implicit value of "1".
+     * This is equivalent to {@code #define name 1}.
+     * Occurrences of the macro name in the source will be replaced by "1".
+     * If a {@link LexerException} occurs during macro definition,
+     * its stack trace is printed to standard error.
+     *
+     * @param name The name of the macro to define.
+     */
     public void addMacro(String name) {
         try {
             pp.addMacro(name);
@@ -190,6 +255,16 @@ public class PreprocessorAPI {
         }
     }
 
+    /**
+     * Defines an object-like macro with the given name and value.
+     * This is equivalent to {@code #define name value}.
+     * Occurrences of the macro name in the source will be replaced by the specified value.
+     * If a {@link LexerException} occurs during macro definition,
+     * its stack trace is printed to standard error.
+     *
+     * @param name The name of the macro to define.
+     * @param value The value to associate with the macro.
+     */
     public void addMacro(String name, String value) {
         try {
             pp.addMacro(name, value);
@@ -198,15 +273,57 @@ public class PreprocessorAPI {
         }
     }
 
+    /**
+     * Removes (undefines) a macro.
+     * This is equivalent to {@code #undef name}.
+     * After calling this method, the preprocessor will no longer recognize
+     * the specified name as a macro.
+     *
+     * @param name The name of the macro to remove.
+     */
     public void removeMacro(String name) {
         pp.getMacros().remove(name);
     }
 
     /**
-     * process files
+     * Preprocesses one or more source files and writes the output to a target directory.
      *
-     * @param src       - source file or directory
-     * @param targetDir - target directory for output
+     * If {@code src} is a single file, it is preprocessed. If {@code src} is a directory,
+     * this method recursively scans for files matching the registered file extensions
+     * (see {@link #addFileExtensionToHandle(String)}) and preprocesses each one.
+     *
+     * The output directory structure under {@code targetDir} mirrors the input structure
+     * from {@code src}. For example, if a source file is located at
+     * {@code src/path/to/file.c}, its preprocessed output will be written to
+     * {@code targetDir/path/to/file.c}.
+     *
+     * Files within the {@code src} directory (or the {@code src} file itself if it's not
+     * a directory) that do not have one of the registered file extensions are copied
+     * verbatim to the corresponding location in {@code targetDir}.
+     *
+     * The behavior of include directives (e.g., {@code #include "header.h"}) is controlled
+     * by {@link #setInlineIncludes(boolean)} and {@link #setKeepIncludes(boolean)}.
+     * Note: An {@link IllegalStateException} will be thrown if both
+     * {@code inlineIncludes} and {@code keepIncludes} are set to {@code true} simultaneously,
+     * as these settings are mutually exclusive.
+     *
+     * During preprocessing, tokens are read from the source. Line marker tokens ({@link Token#P_LINE})
+     * are not written to the output. Other tokens are written to the output stream if
+     * {@link #inlineIncludes} is {@code true}, or if the token originates directly from the
+     * file currently being processed (i.e., not from an included file when {@code inlineIncludes}
+     * is {@code false}).
+     *
+     * In case of I/O errors or exceptions during the tokenization phase, error messages
+     * including the chain of source files being processed are printed to standard error,
+     * and stack traces are also printed.
+     *
+     * @param src The source file, or root directory containing source files to be preprocessed.
+     *            If a directory, it will be scanned recursively.
+     * @param targetDir The root directory where the preprocessed output (and any copied
+     *                  non-source files) will be written. The directory structure from
+     *                  {@code src} will be replicated under this directory.
+     * @throws IllegalStateException if both {@link #setInlineIncludes(boolean)} and
+     *                               {@link #setKeepIncludes(boolean)} are concurrently true.
      */
     public void preprocess(File src, File targetDir) {
 

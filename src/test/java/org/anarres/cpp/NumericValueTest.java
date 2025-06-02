@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 
-import static org.anarres.cpp.Token.EOF;
-import static org.anarres.cpp.Token.NUMBER;
+// import static org.anarres.cpp.Token.EOF; // Removed
+// import static org.anarres.cpp.Token.NUMBER; // Removed
+import static org.anarres.cpp.TokenType.EOF; // Added
+import static org.anarres.cpp.TokenType.NUMBER; // Added
 import static org.junit.jupiter.api.Assertions.*;
 
 /**

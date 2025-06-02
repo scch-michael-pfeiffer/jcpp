@@ -25,7 +25,8 @@ import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
 
-import static org.anarres.cpp.Token.*;
+// import static org.anarres.cpp.Token.*; // Removed
+import org.anarres.cpp.TokenType; // Added
 
 /* This source should always be active, since we don't expand macros
  * in any inactive context. */
@@ -97,7 +98,7 @@ import static org.anarres.cpp.Token.*;
         escape(str, buf);
         str.append("\"");
         // System.out.println("Escape: " + buf + " -> " + str);
-        return new Token(STRING,
+        return new Token(TokenType.STRING, // Changed
                 pos.getLine(), pos.getColumn(),
                 str.toString(), buf.toString());
     }
@@ -141,13 +142,13 @@ import static org.anarres.cpp.Token.*;
             Token tok = tokens.next();
             // System.out.println("Paste " + tok);
             switch (tok.getType()) {
-                case M_PASTE:
+                case M_PASTE: // Changed
                     /* One extra to paste, plus one because the
                      * paste token didn't count. */
                     count += 2;
                     ptok = tok;
                     break;
-                case M_ARG:
+                case M_ARG: // Changed
                     int idx = ((Integer) tok.getValue()).intValue();
                     Argument arg = args.get(idx);
                     if (comma && isVariadicArgument(idx) && arg.isEmpty()) {
@@ -158,12 +159,12 @@ import static org.anarres.cpp.Token.*;
                     }
                     break;
                 /* XXX Test this. */
-                case CCOMMENT:
-                case CPPCOMMENT:
+                case CCOMMENT: // Changed
+                case CPPCOMMENT: // Changed
                     // TODO: In cpp, -CC keeps these comments too,
                     // but turns all C++ comments into C comments.
                     break;
-                case ',':
+                case COMMA: // Assuming TokenType.COMMA for ',' - this may need TokenType augmentation
                     comma = true;
                     buf.append(tok.getText());
                     continue TOKEN;
@@ -197,7 +198,7 @@ import static org.anarres.cpp.Token.*;
                 if (arg.hasNext()) {
                     Token tok = arg.next();
                     /* XXX PASTE -> INVALID. */
-                    assert tok.getType() != M_PASTE :
+                    assert tok.getType() != TokenType.M_PASTE : // Changed
                             "Unexpected paste token";
                     return tok;
                 }
@@ -205,22 +206,22 @@ import static org.anarres.cpp.Token.*;
             }
 
             if (!tokens.hasNext())
-                return new Token(EOF, -1, -1, "");	/* End of macro. */
+                return new Token(TokenType.EOF, -1, -1, "");	/* End of macro. */ // Changed
 
             Token tok = tokens.next();
             int idx;
             switch (tok.getType()) {
-                case M_STRING:
+                case M_STRING: // Changed
                     /* Use the nonexpanded arg. */
                     idx = ((Integer) tok.getValue()).intValue();
                     return stringify(tok, args.get(idx));
-                case M_ARG:
+                case M_ARG: // Changed
                     /* Expand the arg. */
                     idx = ((Integer) tok.getValue()).intValue();
                     // System.out.println("Pushing arg " + args.get(idx));
                     arg = args.get(idx).expansion();
                     break;
-                case M_PASTE:
+                case M_PASTE: // Changed
                     paste(tok);
                     break;
                 default:

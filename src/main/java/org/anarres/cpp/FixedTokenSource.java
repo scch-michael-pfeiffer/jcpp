@@ -20,10 +20,12 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
+import org.anarres.cpp.TokenType; // Added
+
 /* pp */public class FixedTokenSource extends Source {
 
     private static final Token EOF
-            = new Token(Token.EOF, "<ts-eof>");
+            = new Token(TokenType.EOF, "<ts-eof>"); // Changed
 
     private final List<Token> tokens;
     private int idx;

@@ -21,7 +21,8 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.Reader;
 
-import static org.anarres.cpp.Token.*;
+// import static org.anarres.cpp.Token.*; // Removed
+import org.anarres.cpp.TokenType; // Added
 
 /**
  * A Reader wrapper around the Preprocessor.
@@ -93,11 +94,11 @@ public class CppReader extends Reader implements Closeable {
             while (idx >= token.length()) {
                 Token tok = cpp.token();
                 switch (tok.getType()) {
-                    case EOF:
+                    case EOF: // Changed
                         token = null;
                         return false;
-                    case CCOMMENT:
-                    case CPPCOMMENT:
+                    case CCOMMENT: // Changed
+                    case CPPCOMMENT: // Changed
                         if (!cpp.getFeature(Feature.KEEPCOMMENTS)) {
                             token = " ";
                             break;

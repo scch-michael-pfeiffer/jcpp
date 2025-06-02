@@ -27,6 +27,7 @@ import java.io.File;
 import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.EnumSet;
+import org.anarres.cpp.TokenType; // Added
 import java.util.List;
 
 /**
@@ -171,7 +172,7 @@ public class Main {
                 Token tok = pp.token();
                 if (tok == null)
                     break;
-                if (tok.getType() == Token.EOF)
+                if (tok.getType() == TokenType.EOF) // Changed
                     break;
                 System.out.print(tok.getText());
             }

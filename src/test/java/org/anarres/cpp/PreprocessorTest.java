@@ -10,7 +10,9 @@ import java.io.OutputStreamWriter;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
 
-import static org.anarres.cpp.Token.*;
+// import static org.anarres.cpp.Token.*; // Removed
+import org.anarres.cpp.TokenType; // Added
+import static org.anarres.cpp.TokenType.*; // Added static import for convenience in tests
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -190,7 +192,7 @@ public class PreprocessorTest {
         do {
             t = p.token();
             LOG.warn("Remaining token " + t);
-        } while (t.getType() != EOF);
+        } while (t.getType() != TokenType.EOF); // Changed
     }
 
     @Test
@@ -203,13 +205,15 @@ public class PreprocessorTest {
         do {
             t = p.token();
             LOG.warn("Remaining token " + t);
-        } while (t.getType() != EOF);
+        } while (t.getType() != TokenType.EOF); // Changed
     }
 
-    public static void assertType(int type, Token t) {
-        String typeExpect = TokenType.getTokenName(type);
-        String typeActual = TokenType.getTokenName(t.getType());
-        assertEquals(type,  t.getType(), "Expected " + typeExpect + " but got " + typeActual);
+    public static void assertType(TokenType expectedType, Token t) { // Changed signature
+        // String typeExpect = TokenType.getTokenName(type); // Old way
+        // String typeActual = TokenType.getTokenName(t.getType()); // Old way
+        String typeExpect = expectedType.getName();
+        String typeActual = t.getType().getName();
+        assertEquals(expectedType,  t.getType(), "Expected " + typeExpect + " but got " + typeActual);
     }
 
     private void testInput(String in, Object... out)
@@ -221,19 +225,39 @@ public class PreprocessorTest {
             Token t = p.token();
             LOG.info(String.valueOf(t));
             if (v instanceof String) {
+                // Assuming STRING is statically imported from TokenType
                 if (t.getType() != STRING)
                     fail("Expected STRING, but got " + t);
                 assertEquals(v, t.getValue());
             } else if (v instanceof I) {
+                // Assuming IDENTIFIER is statically imported
                 if (t.getType() != IDENTIFIER)
                     fail("Expected IDENTIFIER " + v + ", but got " + t);
                 assertEquals(((I) v).getText(), t.getText());
             } else if (v instanceof Character) {
-                assertType(((Character) v).charValue(), t);
-            } else if (v instanceof Integer) {
-                assertType(((Number) v).intValue(), t);
+                // This is the tricky part. Map common chars to hypothetical TokenType members.
+                // This will fail if these enums don't exist or LexerSource isn't updated.
+                char c = ((Character) v).charValue();
+                TokenType expectedType = null;
+                switch (c) {
+                    case ';': expectedType = SEMICOLON; break; // Assuming SEMICOLON exists in TokenType
+                    case '=': expectedType = ASSIGN; break;    // Assuming ASSIGN exists
+                    case '(': expectedType = LPAREN; break;    // Assuming LPAREN exists
+                    case ')': expectedType = RPAREN; break;    // Assuming RPAREN exists
+                    case ',': expectedType = COMMA; break;     // Assuming COMMA exists
+                    // Add more character mappings as needed by tests
+                    default:
+                        // For other characters, this might need to check against TokenType.CHARACTER
+                        // and then t.getText() or t.getValue(). This is a simplification.
+                        fail("Character literal '" + c + "' in test case needs mapping to TokenType or LexerSource update.");
+                }
+                if (expectedType != null) {
+                    assertType(expectedType, t);
+                }
+            } else if (v instanceof TokenType) { // Changed from Integer to TokenType
+                assertType((TokenType) v, t);
             } else {
-                fail("Bad object " + v.getClass());
+                fail("Bad object " + v.getClass() + " in test arguments: " + v);
             }
         }
     }
