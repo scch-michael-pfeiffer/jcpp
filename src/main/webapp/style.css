@@ -44,8 +44,17 @@
 }
 
 .activate-button {
-  margin-left: 10px;
+  margin-left: auto;
   flex-shrink: 0;
+  position: sticky;
+  right: 0;
+  background-color: white; /* Default background */
+  padding-left: 5px; /* Add some space from the label */
+  padding-right: 5px;
+}
+
+.tree-item.active .activate-button {
+  background-color: #e0e0e0; /* Match active item background */
 }
 
 .tree-label {
