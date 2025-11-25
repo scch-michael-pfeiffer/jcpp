@@ -1,0 +1,53 @@
+#tree-container {
+  max-width: 500px;
+  overflow-x: auto;
+  white-space: nowrap;
+  border: 1px solid #ccc;
+  padding: 10px;
+}
+
+.tree {
+  min-width: 100%;
+  display: inline-block;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  padding: 5px;
+}
+
+.tree-item.active {
+  background-color: #e0e0e0;
+}
+
+.tree-item-children {
+  padding-left: 20px;
+}
+
+.expand-button {
+  cursor: pointer;
+  margin-right: 5px;
+  width: 16px;
+  height: 16px;
+  text-align: center;
+  line-height: 16px;
+  border: 1px solid #ccc;
+  background-color: #f0f0f0;
+  flex-shrink: 0;
+}
+
+.expand-button:empty {
+  border: none;
+  background-color: transparent;
+  cursor: default;
+}
+
+.activate-button {
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+
+.tree-label {
+  /* No flex-grow to prevent pushing the button out */
+}
